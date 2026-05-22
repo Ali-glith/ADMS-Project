@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+    <title>LGU Jodels</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Poiret+One&family=Quicksand:wght@300..700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#292a2a",
+                        "primary-container": "#a3ff47",
+                        "tertiary-container": "#ffddb4",
+                        "on-error-container": "#ffdad6",
+                        "error-container": "#93000a",
+                        "primary-fixed": "#a3ff47",
+                        "primary": "#ffffff",
+                        "tertiary-fixed": "#ffddb4",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-surface-variant": "#c0cab0",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-fixed": "#291800",
+                        "background": "#121414",
+                        "tertiary-fixed-dim": "#ffb952",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-tint": "#a3ff47",
+                        "on-primary-fixed": "#0e2000",
+                        "surface-container-lowest": "#0d0e0f",
+                        "surface-container": "#1f2020",
+                        "on-tertiary-container": "#8a5a00",
+                        "on-primary-fixed-variant": "#2a5000",
+                        "inverse-primary": "#3a6a00",
+                        "surface-container-highest": "#343535",
+                        "surface-bright": "#383939",
+                        "on-secondary-container": "#bab8b7",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "inverse-surface": "#e3e2e2",
+                        "on-secondary-fixed-variant": "#474646",
+                        "tertiary": "#ffffff",
+                        "surface-variant": "#343535",
+                        "secondary": "#c8c6c5",
+                        "on-primary": "#1c3700",
+                        "surface-dim": "#121414",
+                        "surface": "#121414",
+                        "on-tertiary": "#452b00",
+                        "on-tertiary-fixed-variant": "#633f00",
+                        "on-surface": "#e3e2e2",
+                        "on-background": "#e3e2e2",
+                        "inverse-on-surface": "#2f3031",
+                        "secondary-container": "#4a4949",
+                        "primary-fixed-dim": "#a3ff47",
+                        "outline": "#8a947c",
+                        "on-primary-container": "#0e2000",
+                        "outline-variant": "#404a36",
+                        "on-secondary": "#313030"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "nav-label": ["Quicksand"],
+                        "headline-lg": ["Comfortaa"],
+                        "headline-xl-mobile": ["Comfortaa"],
+                        "headline-md": ["Comfortaa"],
+                        "body-lg": ["Poiret One"],
+                        "headline-xl": ["Comfortaa"],
+                        "body-md": ["Poiret One"]
+                    },
+                    "fontSize": {
+                        "nav-label": ["11px", { "lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "500" }],
+                        "headline-lg": ["40px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-xl-mobile": ["40px", { "lineHeight": "1.1", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "body-lg": ["16.2px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-xl": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["14.4px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .mesh-gradient {
+            background: radial-gradient(circle at 20% 30%, rgba(163, 255, 71, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 221, 180, 0.03) 0%, transparent 40%);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glow-hover:hover {
+            box-shadow: 0 0 30px rgba(163, 255, 71, 0.3);
+        }
+
+        @keyframes shiver {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-4px);
+            }
+
+            50% {
+                transform: translateX(4px);
+            }
+
+            75% {
+                transform: translateX(-4px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .shiver {
+            animation: shiver 0.3s ease-in-out;
+            border-color: #ffb4ab !important;
+            color: #ffb4ab !important;
+        }
+
+        .perspective-container {
+            perspective: 2000px;
+        }
+
+        .stack-item {
+            position: absolute;
+            transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center right;
+            width: 100%;
+            height: 520px;
+            backface-visibility: hidden;
+            opacity: 1 !important;
+        }
+
+        .pos-front {
+            z-index: 50;
+            transform: rotateY(0deg) translateZ(0) translateX(0);
+            pointer-events: auto;
+        }
+
+        .pos-mid {
+            z-index: 40;
+            transform: rotateY(12deg) rotateX(2deg) rotateZ(-2deg) translateZ(-150px) translateX(40px) scale(0.96);
+            pointer-events: none;
+            opacity: 1 !important;
+        }
+
+        .pos-back {
+            z-index: 30;
+            transform: rotateY(24deg) rotateX(4deg) rotateZ(-4deg) translateZ(-300px) translateX(80px) scale(0.92);
+            pointer-events: none;
+            opacity: 1 !important;
+        }
+
+        .pos-exit {
+            z-index: 60;
+            transform: rotateY(-70deg) translateZ(400px) translateX(-500px) translateY(-150px) scale(1.1);
+            pointer-events: none;
+            opacity: 0 !important;
+        }
+
+        .custom-input-focus:focus {
+            outline: none;
+            border-color: #a3ff47 !important;
+            box-shadow: 0 0 15px rgba(163, 255, 71, 0.2);
+            background: rgba(163, 255, 71, 0.03);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        nav {
+            height: 10vh;
+        }
+
+        .main-grid {
+            padding-left: calc(24px + 6%);
+            padding-right: calc(24px + 6%);
+        }
+
+        :root {
+            --mouse-x: -100px;
+            --mouse-y: -100px;
+        }
+
+        .crosshair {
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #ffffff;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.5;
+        }
+
+        .crosshair-h {
+            width: 100vw;
+            height: 1px;
+            transform: translateY(var(--mouse-y));
+        }
+
+        .crosshair-v {
+            height: 100vh;
+            width: 1px;
+            transform: translateX(var(--mouse-x));
+        }
+
+        .distort .crosshair-h {
+            animation: glitch-h 0.15s infinite;
+            opacity: 0.9;
+        }
+
+        .distort .crosshair-v {
+            animation: glitch-v 0.15s infinite;
+            opacity: 0.9;
+        }
+
+        @keyframes glitch-h {
+            0% {
+                transform: translateY(var(--mouse-y)) scaleY(1);
+                box-shadow: 0 0 0 transparent;
+            }
+
+            25% {
+                transform: translateY(calc(var(--mouse-y) - 4px)) scaleY(2);
+                box-shadow: 0 4px 0 rgba(255, 255, 255, 0.6);
+            }
+
+            50% {
+                transform: translateY(calc(var(--mouse-y) + 3px)) scaleY(0.5);
+                box-shadow: 0 -3px 0 rgba(255, 255, 255, 0.5);
+            }
+
+            75% {
+                transform: translateY(calc(var(--mouse-y) - 2px)) scaleY(1.5);
+                box-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
+            }
+
+            100% {
+                transform: translateY(var(--mouse-y)) scaleY(1);
+                box-shadow: 0 0 0 transparent;
+            }
+        }
+
+        @keyframes glitch-v {
+            0% {
+                transform: translateX(var(--mouse-x)) scaleX(1);
+                box-shadow: 0 0 0 transparent;
+            }
+
+            25% {
+                transform: translateX(calc(var(--mouse-x) + 4px)) scaleX(2);
+                box-shadow: -4px 0 0 rgba(255, 255, 255, 0.6);
+            }
+
+            50% {
+                transform: translateX(calc(var(--mouse-x) - 3px)) scaleX(0.5);
+                box-shadow: 3px 0 0 rgba(255, 255, 255, 0.5);
+            }
+
+            75% {
+                transform: translateX(calc(var(--mouse-x) + 2px)) scaleX(1.5);
+                box-shadow: -2px 0 0 rgba(255, 255, 255, 0.6);
+            }
+
+            100% {
+                transform: translateX(var(--mouse-x)) scaleX(1);
+                box-shadow: 0 0 0 transparent;
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-surface text-on-surface mesh-gradient selection:bg-primary-container selection:text-on-primary-container">
+    <nav
+        class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-12 bg-transparent border-none backdrop-blur-none">
+        <a href="javascript:window.location.reload()"
+            class="flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 active:scale-95">
+            <img src="../assets/icons/logo.png" alt="AETHER Logo" class="h-12 w-auto object-contain" />
+        </a>
+
+        <div class="flex items-center gap-6">
+            <button
+                class="text-primary-fixed hover:text-white font-nav-label text-nav-label uppercase tracking-widest transition-all scale-95 active:scale-90"
+                onclick="rotateTo('login')">Log In</button>
+            <button
+                class="bg-primary-container text-on-primary-container px-6 py-2.5 rounded-full font-nav-label text-nav-label uppercase tracking-widest hover:brightness-110 transition-all scale-95 active:scale-90 glow-hover"
+                onclick="rotateTo('signup')">Join Now</button>
+        </div>
+    </nav>
+
+    <main class="h-screen w-full flex items-center justify-center">
+        <div class="grid grid-cols-12 w-full h-full pt-[10vh] main-grid">
+            <div class="col-span-12 md:col-span-5 flex flex-col justify-center">
+                <div class="space-y-2">
+                    <span
+                        class="inline-block px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant text-primary-fixed font-nav-label text-[10px] uppercase mb-4">Powered
+                        by Fa-24/BSCS (B)</span>
+                    <h1 class="font-headline-xl text-headline-xl text-primary leading-tight" id="hero-heading">
+                        <span class="text-primary-fixed-dim">The LGU’s Jodel.</span>
+                    </h1>
+                    <p class="font-body-lg text-[14.7px] text-secondary max-w-sm leading-relaxed pt-2">
+                        A communication platform designed for sharing updates, announcements, discussions, and campus
+                        experiences at Lahore Garrison University
+                    </p>
+                </div>
+                <div class="flex items-center gap-gutter pt-8">
+                    <button
+                        class="flex items-center gap-4 bg-primary-container text-on-primary-container px-8 py-4 rounded-full font-nav-label text-nav-label uppercase font-bold tracking-widest group transition-all duration-500 glow-hover"
+                        onclick="toggleTeam()">
+                        OUR TEAM
+                        <span
+                            class="material-symbols-outlined transition-transform group-hover:translate-x-2">group</span>
+                    </button>
+                    <div id="team-photos"
+                        class="flex -space-x-2 opacity-0 -translate-x-4 pointer-events-none transition-all duration-500">
+                        <img alt="User 1" class="w-8 h-8 rounded-full border-2 border-background object-cover"
+                            src="https://lh3.googleusercontent.com/aida/ADBb0uiC7y6Buz5468je-_a8s-wMT637bYC4boMkXX99uW8fShxC8G5lUDy2C90XDVxEoVxB6WE613ckYlACzsIxo3o9CQEXap8MvUL53eeDJdfq32otIMrfhyEAHHviebcOGKQ8-9Mdr-Ol6j0Ks-bRagJv_Hzs-t-PxCjJXbW6uuoZrpPZG-iY1Jwc9IwXbDEfrF7yy1Fa8UOpHtt5iSiBu8YPvl2F4OtQi8wmyvzaDlEopn05JvQP1Hab5pCg" />
+                        <img alt="User 2" class="w-8 h-8 rounded-full border-2 border-background object-cover"
+                            src="https://lh3.googleusercontent.com/aida/ADBb0uhQkS1YxbRiI-hKBHGfkDoPJ20WxrOOuwrq2tFmUoNzrqyfA1gs6Q6JfihmTCD9MnI3OHqqH0YUIEmXJw_zujaTAchgZtfW1KOIAK6nsnqwvz0kyQo4OVM5iBM_LuvORRu3YxCaxvpbhxsDpv5dBO4ufygqD8RF_VYnBrzpTJbEUtNDkOWjObFGG-47m9_k9qxPbXD0195aj9uORLZwPK2Kp7NDFKJ-3Bz5-eLqmiM_HmT6tmI2YqdVwqwf" />
+                        <img alt="User 3" class="w-8 h-8 rounded-full border-2 border-background object-cover"
+                            src="https://lh3.googleusercontent.com/aida/ADBb0uji8dR14yWMWQBdIr_68zhmCbJLjdXnYmASDRIWClS30NbZu-Dj687PeOhhSHSDozQWL1xYz3TGFGROiSpKo6FKExVP3hqohNRFuGDiB36hIMSZWUlcrL6Mecbi_gv75NACbFvff0QGW0dItyUV2mBg6Qxmwms5S2ykiVI29s8dETuIzYENVQc5ecsfQZozcMYu-h29jSbQAA6V9JsRmMmrvLPjSasFuyWMWidrROe_8ORnFKhujIItidUW" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 md:col-span-7 relative flex justify-end perspective-container h-full items-center">
+                <div
+                    class="absolute w-[600px] h-[600px] bg-primary-container/5 blur-[120px] rounded-full top-1/2 right-0 -translate-y-1/2 -z-10">
+                </div>
+
+                <div class="relative w-full max-w-md h-full flex justify-end items-center mr-8"
+                    id="card-stack-container">
+
+                    <div class="stack-item pos-front" id="card-hero">
+                        <div class="w-full h-full glass-panel rounded-lg shadow-2xl overflow-hidden group">
+                            <img alt="Campus Map"
+                                class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+                                src="../assets/images/map.png" />
+                        </div>
+                    </div>
+
+                    <div class="stack-item pos-mid" id="card-login">
+                        <div
+                            class="w-full h-full glass-panel rounded-lg p-10 flex flex-col justify-center border-white/10 shadow-2xl">
+                            <div class="space-y-6">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h2 class="font-headline-md text-headline-md text-primary">Login</h2>
+                                    <span class="material-symbols-outlined text-primary-fixed-dim">verified_user</span>
+                                </div>
+                                <form id="loginForm" class="space-y-4">
+                                    <div class="space-y-2">
+                                        <label
+                                            class="font-nav-label text-[10px] uppercase text-secondary block">Email</label>
+                                        <input id="login-email"
+                                            class="w-full bg-white/5 border border-white/10 rounded-full py-3 px-6 text-on-surface placeholder:text-white/10 transition-all custom-input-focus"
+                                            placeholder="name@company.com" type="email"
+                                            pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                                            title="Please enter a valid email address with @" required />
+                                    </div>
+                                    <div class="space-y-2 relative">
+                                        <div class="flex items-end mb-1">
+                                            <label
+                                                class="font-nav-label text-[10px] uppercase text-secondary block">Password</label>
+                                        </div>
+                                        <div class="relative">
+                                            <input id="login-pass"
+                                                class="w-full bg-white/5 border border-white/10 rounded-full py-3 px-6 text-on-surface placeholder:text-white/10 transition-all custom-input-focus pr-12"
+                                                placeholder="••••••••" type="password" required />
+                                            <button
+                                                class="absolute right-4 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors"
+                                                onclick="togglePassword('login-pass')" type="button">
+                                                <span class="material-symbols-outlined text-sm">visibility</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button type="submit"
+                                        class="w-full py-4 rounded-full bg-primary-container text-on-primary-container font-nav-label text-nav-label uppercase tracking-widest hover:brightness-110 transition-all duration-300">
+                                        Authenticate
+                                    </button>
+                                    <p class="text-center text-[10px] text-secondary uppercase tracking-widest">
+                                        Don't have an account? <button type="button"
+                                            class="text-primary-fixed-dim hover:text-primary transition-colors"
+                                            onclick="rotateTo('signup')">Create Account</button>
+                                    </p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stack-item pos-back" id="card-signup">
+                        <div
+                            class="w-full h-full glass-panel rounded-lg p-10 flex flex-col justify-center border-white/10 shadow-2xl">
+                            <div class="space-y-6">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h2 class="font-headline-md text-headline-md text-primary">Join</h2>
+                                    <span
+                                        class="material-symbols-outlined text-primary-fixed-dim">app_registration</span>
+                                </div>
+                                <form id="signupForm" class="space-y-3">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <input id="signup-first"
+                                            class="w-full bg-white/5 border border-white/10 rounded-full py-3 px-6 text-on-surface text-sm custom-input-focus"
+                                            placeholder="First" type="text" pattern="[A-Za-z]+"
+                                            title="Only letters are allowed" required />
+                                        <input id="signup-last"
+                                            class="w-full bg-white/5 border border-white/10 rounded-full py-3 px-6 text-on-surface text-sm custom-input-focus"
+                                            placeholder="Last" type="text" pattern="[A-Za-z]+"
+                                            title="Only letters are allowed" required />
+                                    </div>
+                                    <input id="signup-email"
+                                        class="w-full bg-white/5 border border-white/10 rounded-full py-3 px-6 text-on-surface text-sm custom-input-focus"
+                                        placeholder="Email" type="email"
+                                        pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                                        title="Please enter a valid email address with @" required />
+                                    <div class="relative">
+                                        <input id="signup-pass"
+                                            class="w-full bg-white/5 border border-white/10 rounded-full py-3 px-6 text-on-surface text-sm custom-input-focus pr-12"
+                                            placeholder="Password" type="password" required />
+                                        <button
+                                            class="absolute right-4 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors"
+                                            onclick="togglePassword('signup-pass')" type="button">
+                                            <span class="material-symbols-outlined text-sm">visibility</span>
+                                        </button>
+                                    </div>
+                                    <button type="submit"
+                                        class="w-full py-4 rounded-full bg-primary-container text-on-primary-container font-nav-label text-nav-label uppercase tracking-widest hover:brightness-110 transition-all duration-300 mt-2">
+                                        Initialize
+                                    </button>
+                                    <p class="text-center text-[10px] text-secondary uppercase tracking-widest">
+                                        Have an account? <button type="button"
+                                            class="text-primary-fixed-dim hover:text-primary transition-colors"
+                                            onclick="rotateTo('login')">Log In</button>
+                                    </p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="danger-modal"
+        class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-3xl">
+        <div
+            class="bg-[#1a0505] border-2 border-error p-10 rounded-3xl max-w-lg w-full text-center shadow-[0_0_100px_rgba(255,0,0,0.4)] animate-pulse">
+            <span class="material-symbols-outlined text-6xl text-error mb-4" style="font-size: 80px;">warning</span>
+            <h2 class="font-headline-xl text-3xl text-error mb-4 uppercase tracking-widest">Restricted Zone</h2>
+            <p class="text-on-error-container font-body-lg mb-8">You are currently outside the authorized Geo-fenced
+                perimeter. Access to LGU Jodels is restricted to campus premises only.</p>
+            <button onclick="stopDangerAlarm(); document.getElementById('danger-modal').classList.add('hidden')"
+                class="px-8 py-3 bg-error text-on-error rounded-full font-bold uppercase tracking-widest hover:brightness-110 transition-all">Understood</button>
+        </div>
+    </div>
+
+    <div id="location-modal"
+        class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-3xl">
+        <div
+            class="bg-[#121414] border-2 border-primary-fixed-dim p-10 rounded-3xl max-w-lg w-full text-center shadow-[0_0_100px_rgba(163,255,71,0.2)] animate-pulse">
+            <span class="material-symbols-outlined text-6xl text-primary-fixed-dim mb-4"
+                style="font-size: 80px;">location_off</span>
+            <h2 class="font-headline-xl text-3xl text-primary-fixed-dim mb-4 uppercase tracking-widest">Location
+                Required</h2>
+            <p class="text-on-surface-variant font-body-lg mb-8">Your location signal was lost or denied. LGU Jodels
+                requires continuous location monitoring to verify campus perimeter access. Please enable location
+                services.</p>
+            <button onclick="retryLocation()"
+                class="px-8 py-3 bg-primary-container text-on-primary-container rounded-full font-bold uppercase tracking-widest hover:brightness-110 transition-all">Retry
+                & Enable</button>
+        </div>
+    </div>
+
+    <script>
+        const heroHeading = document.getElementById('hero-heading');
+        const cards = {
+            hero: document.getElementById('card-hero'),
+            login: document.getElementById('card-login'),
+            signup: document.getElementById('card-signup')
+        };
+
+        let order = ['hero', 'login', 'signup'];
+        let isAnimating = false;
+
+        function updateStackVisuals() {
+            order.forEach((id, index) => {
+                const el = cards[id];
+                el.classList.remove('pos-front', 'pos-mid', 'pos-back', 'pos-exit');
+
+                if (index === 0) el.classList.add('pos-front');
+                else if (index === 1) el.classList.add('pos-mid');
+                else if (index === 2) el.classList.add('pos-back');
+            });
+        }
+
+        function rotateTo(targetId) {
+            if (isAnimating || order[0] === targetId) return;
+            isAnimating = true;
+
+            const frontEl = cards[order[0]];
+
+            frontEl.classList.remove('pos-front');
+            frontEl.classList.add('pos-exit');
+
+            setTimeout(() => {
+                while (order[0] !== targetId) {
+                    const shifted = order.shift();
+                    order.push(shifted);
+                }
+
+                if (order[0] !== 'hero') {
+                    order = order.filter(id => id !== 'hero');
+                    order.push('hero');
+                }
+
+                updateStackVisuals();
+
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 900);
+            }, 300);
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const btn = input.nextElementSibling?.querySelector('.material-symbols-outlined') || input.parentElement.querySelector('.material-symbols-outlined');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerText = 'visibility_off';
+            } else {
+                input.type = 'password';
+                btn.innerText = 'visibility';
+            }
+        }
+
+        // Heading Type Effect
+        const headingText = "<span class='text-primary-fixed-dim'>The LGU’s Jodel.</span>";
+        let i = 0;
+        function typeEffect() {
+            if (i < headingText.length) {
+                if (headingText.substring(i, i + 1) === '<') {
+                    const tagEnd = headingText.indexOf('>', i);
+                    heroHeading.innerHTML += headingText.substring(i, tagEnd + 1);
+                    i = tagEnd + 1;
+                } else {
+                    heroHeading.innerHTML += headingText.charAt(i);
+                    i++;
+                }
+                setTimeout(typeEffect, 40);
+            }
+        }
+
+        window.onload = () => {
+            heroHeading.innerHTML = '';
+            typeEffect();
+            updateStackVisuals();
+        };
+
+        function toggleTeam() {
+            const teamPhotos = document.getElementById('team-photos');
+            if (teamPhotos.classList.contains('opacity-0')) {
+                teamPhotos.classList.remove('opacity-0', '-translate-x-4', 'pointer-events-none');
+                teamPhotos.classList.add('opacity-100', 'translate-x-0', 'pointer-events-auto');
+            } else {
+                teamPhotos.classList.add('opacity-0', '-translate-x-4', 'pointer-events-none');
+                teamPhotos.classList.remove('opacity-100', 'translate-x-0', 'pointer-events-auto');
+            }
+        }
+
+        function getLocation() {
+            return new Promise((resolve, reject) => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                        err => reject(err),
+                        { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 }
+                    );
+                } else {
+                    reject(new Error("Geolocation is not supported by this browser."));
+                }
+            });
+        }
+
+        let dangerAudio = null;
+
+        function playDangerAlarm() {
+            if (!dangerAudio) {
+                dangerAudio = new Audio('/assets/media/alert.mp3');
+                dangerAudio.loop = true;
+            }
+            dangerAudio.play().catch(e => console.error("Audio play failed:", e));
+        }
+
+        function stopDangerAlarm() {
+            if (dangerAudio) {
+                dangerAudio.pause();
+                dangerAudio.currentTime = 0;
+            }
+        }
+
+        function showDangerModal() {
+            playDangerAlarm();
+            document.getElementById('danger-modal').classList.remove('hidden');
+            document.body.classList.add('bg-error-container');
+            setTimeout(() => {
+                document.body.classList.remove('bg-error-container');
+            }, 2000);
+        }
+
+        let activeUserEmail = null;
+        let pendingAction = null;
+
+        function showLocationModal(action) {
+            pendingAction = action;
+            document.getElementById('location-modal').classList.remove('hidden');
+        }
+
+        function retryLocation() {
+            document.getElementById('location-modal').classList.add('hidden');
+            if (pendingAction === 'login') {
+                document.getElementById('loginForm').querySelector('button[type="submit"]').click();
+            } else if (pendingAction === 'signup') {
+                document.getElementById('signupForm').querySelector('button[type="submit"]').click();
+            } else if (pendingAction === 'monitor' && activeUserEmail) {
+                startLocationMonitoring(activeUserEmail);
+            }
+        }
+
+        let locationWatchId;
+        function startLocationMonitoring(email) {
+            activeUserEmail = email;
+            if (navigator.geolocation) {
+                locationWatchId = navigator.geolocation.watchPosition(async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    try {
+                        const response = await fetch('/api/check_zone', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ lat, lng, user_id: email })
+                        });
+                        if (!response.ok) {
+                            const data = await response.json();
+                            if (data.error === 'out_of_zone') {
+                                activeUserEmail = null; // Logout
+                                navigator.geolocation.clearWatch(locationWatchId);
+                                showDangerModal();
+                            }
+                        }
+                    } catch (err) {
+                    }
+                }, (err) => {
+                    console.error("Location watch error", err);
+                    navigator.geolocation.clearWatch(locationWatchId);
+                    showLocationModal('monitor');
+                }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 });
+            }
+        }
+
+        // Form Submission Logic (Backend API Integration)
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-pass').value;
+
+            let location = { lat: null, lng: null };
+            try {
+                if (email !== 'jd@mail.com') { // admin bypasses location
+                    location = await getLocation();
+                }
+            } catch (err) {
+                showLocationModal('login');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, lat: location.lat, lng: location.lng })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(data.message); // Welcome back!
+                    if (data.role === 'admin') {
+                        sessionStorage.setItem('adminEmail', email);
+                        window.location.href = '/pages/dashboard.html';
+                    } else {
+                        sessionStorage.setItem('userEmail', email);
+                        sessionStorage.setItem('userName', data.message.split(', ')[1].replace('!', ''));
+                        startLocationMonitoring(email);
+                        window.location.href = '/pages/user_dashboard.html';
+                    }
+                } else {
+                    if (data.error === 'out_of_zone') {
+                        startLocationMonitoring(email);
+                        showDangerModal();
+                    } else {
+                        alert(data.error); // Show error message
+                    }
+                }
+            } catch (err) {
+                alert('Connection to server failed. Please ensure the backend is running.');
+            }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const first = document.getElementById('signup-first').value;
+            const last = document.getElementById('signup-last').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-pass').value;
+            const username = `${first} ${last}`;
+
+            let location = { lat: null, lng: null };
+            try {
+                location = await getLocation();
+            } catch (err) {
+                showLocationModal('signup');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, lat: location.lat, lng: location.lng })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(data.message);
+                    sessionStorage.setItem('userEmail', email);
+                    sessionStorage.setItem('userName', username);
+                    startLocationMonitoring(email);
+                    window.location.href = '/pages/user_dashboard.html';
+                } else {
+                    if (data.error === 'out_of_zone') {
+                        startLocationMonitoring(email);
+                        showDangerModal();
+                    } else {
+                        alert(data.error);
+                    }
+                }
+            } catch (err) {
+                alert('Connection to server failed. Please ensure the backend is running.');
+            }
+        });
+
+        // Name field strict letter validation with shiver effect
+        const enforceLetters = (e) => {
+            if (/[0-9]/.test(e.key)) {
+                e.preventDefault();
+                e.target.classList.remove('shiver');
+                void e.target.offsetWidth; // trigger DOM reflow to restart animation
+                e.target.classList.add('shiver');
+                setTimeout(() => {
+                    e.target.classList.remove('shiver');
+                }, 300);
+            }
+        };
+        document.getElementById('signup-first').addEventListener('keydown', enforceLetters);
+        document.getElementById('signup-last').addEventListener('keydown', enforceLetters);
+
+        // Crosshair Logicayout Movements
+        window.addEventListener('mousemove', (e) => {
+            document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+            document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+        });
+
+        const distortTargets = document.querySelectorAll('nav button');
+        distortTargets.forEach(btn => {
+            let timeoutId;
+            btn.addEventListener('mouseenter', () => {
+                document.body.classList.add('distort');
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    document.body.classList.remove('distort');
+                }, 400);
+            });
+            btn.addEventListener('mouseleave', () => {
+                document.body.classList.remove('distort');
+                clearTimeout(timeoutId);
+            });
+        });
+
+        // Cleaned up redundant API handlers
+    </script>
+
+    <div class="crosshair crosshair-h"></div>
+    <div class="crosshair crosshair-v"></div>
+</body>
+
+</html>

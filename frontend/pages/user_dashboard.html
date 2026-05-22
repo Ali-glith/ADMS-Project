@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+    <script>
+        const userEmail = sessionStorage.getItem('userEmail');
+        if (!userEmail) {
+            window.location.replace('/pages/landing_page.html');
+        }
+    </script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+    <title>User Dashboard - LGU Jodels</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Poiret+One&family=Quicksand:wght@300..700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#a3ff47",
+                        "on-primary-container": "#0e2000",
+                        "surface": "#121414",
+                        "on-surface": "#e3e2e2",
+                        "on-surface-variant": "#c0cab0",
+                        "primary-fixed-dim": "#a3ff47",
+                        "error": "#ffb4ab",
+                    },
+                    "fontFamily": {
+                        "nav-label": ["Quicksand"],
+                        "headline-md": ["Comfortaa"],
+                        "body-lg": ["Poiret One"],
+                        "body-md": ["Poiret One"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .mesh-gradient {
+            background: radial-gradient(circle at 20% 30%, rgba(163, 255, 71, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 221, 180, 0.03) 0%, transparent 40%);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .premium-btn {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(163, 255, 71, 0.3);
+        }
+
+        /* â”€â”€ Stories â”€â”€ */
+        .story-ring {
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            padding: 2px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+        }
+        .story-ring.seen {
+            background: rgba(255,255,255,0.15);
+        }
+        .story-ring-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background: #111;
+            border: 2px solid #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .story-scroll::-webkit-scrollbar { display: none; }
+        .story-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Note story gradients */
+        .note-purple { background: linear-gradient(135deg,#4c1d95,#7c3aed); }
+        .note-green  { background: linear-gradient(135deg,#064e3b,#059669); }
+        .note-blue   { background: linear-gradient(135deg,#1e3a5f,#2563eb); }
+        .note-rose   { background: linear-gradient(135deg,#881337,#e11d48); }
+        .note-amber  { background: linear-gradient(135deg,#78350f,#d97706); }
+
+        /* Viewer */
+        #story-viewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        #story-viewer.open { display: flex; }
+        .story-progress-bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.2); flex: 1; overflow: hidden; }
+        .story-progress-fill { height: 100%; background: #a3ff47; width: 0%; transition: width linear; }
+
+        /* Upload modal */
+        #story-upload-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(16px);
+            align-items: center;
+            justify-content: center;
+        }
+        #story-upload-modal.open { display: flex; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(163,255,71,0.2); border-radius: 10px; }
+
+        /* Mentions & Reply highlights */
+        .mention-highlight {
+            color: #121414 !important;
+            background-color: #a3ff47 !important;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            display: inline-block;
+            box-shadow: 0 0 8px rgba(163, 255, 71, 0.4);
+        }
+        
+        .chat-reply-quote {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid #a3ff47;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .animate-spin-slow {
+            animation: spin 12s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes heartPop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.4); opacity: 0.95; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+        .heart-pop {
+            animation: heartPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .material-symbols-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24 !important;
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface mesh-gradient flex items-center justify-center min-h-screen relative p-6">
+    <!-- Background Glows -->
+    <div class="fixed top-0 left-0 w-full h-full pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary-fixed-dim/5 blur-[120px] rounded-full"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary-fixed-dim/3 blur-[120px] rounded-full"></div>
+    </div>
+
+
+
+    <!-- Grace Period Warning -->
+    <div id="grace-overlay" class="hidden fixed inset-0 bg-error/90 backdrop-blur-xl z-[9998] flex flex-col items-center justify-center text-center p-10 animate-in fade-in duration-300">
+        <span class="material-symbols-outlined text-8xl text-on-primary-container mb-6 animate-pulse">location_off</span>
+        <h1 class="font-headline-md text-4xl text-on-primary-container mb-4">Outside Secure Zone</h1>
+        <p class="text-on-primary-container/80 max-w-md mb-8">You have left the authorized campus area. Please return within the grace period or your session will be terminated for security.</p>
+        <div class="w-32 h-32 flex items-center justify-center relative">
+            <svg class="absolute inset-0 -rotate-90 w-full h-full" viewBox="0 0 128 128">
+                <!-- Background Track Ring -->
+                <circle cx="64" cy="64" r="56" fill="none" stroke="currentColor" stroke-width="8" class="text-on-primary-container/20" />
+                <!-- Foreground Active Ring -->
+                <circle cx="64" cy="64" r="56" fill="none" stroke="currentColor" stroke-width="8" class="text-on-primary-container" stroke-dasharray="351.85" id="grace-circle" />
+            </svg>
+            <span id="grace-timer-display" class="font-headline-md text-5xl text-on-primary-container">30</span>
+        </div>
+    </div>
+
+
+    <!-- â•â• STORY VIEWER OVERLAY â•â• -->
+    <div id="story-viewer">
+        <!-- Progress bars -->
+        <div id="story-progress-bars" class="absolute top-4 left-4 right-4 flex gap-1.5 z-10"></div>
+        <!-- Close -->
+        <button onclick="closeStoryViewer()" class="absolute top-10 right-5 z-20 text-white/60 hover:text-white">
+            <span class="material-symbols-outlined text-3xl">close</span>
+        </button>
+        <!-- Author -->
+        <div class="absolute top-10 left-5 z-20 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-primary-fixed-dim/20 border border-primary-fixed-dim/40 flex items-center justify-center text-primary-fixed-dim font-bold text-sm" id="sv-avatar"></div>
+            <div>
+                <p class="text-white font-bold text-sm leading-none" id="sv-name"></p>
+                <p class="text-white/40 text-[10px] mt-0.5" id="sv-time"></p>
+            </div>
+        </div>
+        <!-- Content area -->
+        <div id="sv-content" class="w-full max-w-sm h-[70vh] flex items-center justify-center relative rounded-2xl overflow-hidden"></div>
+        <!-- Nav arrows -->
+        <button onclick="storyNav(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center z-20">
+            <span class="material-symbols-outlined text-white">chevron_left</span>
+        </button>
+        <button onclick="storyNav(1)" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center z-20">
+            <span class="material-symbols-outlined text-white">chevron_right</span>
+        </button>
+    </div>
+
+    <!-- â•â• STORY UPLOAD MODAL â•â• -->
+    <div id="story-upload-modal">
+        <div class="glass-panel rounded-3xl p-8 w-full max-w-md flex flex-col gap-6 border border-white/10 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h2 class="font-headline-md text-xl text-primary-fixed-dim">Add to Story</h2>
+                <button onclick="closeUploadModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10">
+                    <span class="material-symbols-outlined text-white/60 text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Type tabs -->
+            <div class="flex gap-2" id="story-type-tabs">
+                <button onclick="setStoryType('image')" data-type="image" class="story-tab flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest border border-primary-fixed-dim/40 bg-primary-fixed-dim/10 text-primary-fixed-dim transition-all">Image</button>
+                <button onclick="setStoryType('video')" data-type="video" class="story-tab flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest border border-white/10 bg-white/5 text-white/40 transition-all">Video</button>
+                <button onclick="setStoryType('note')" data-type="note" class="story-tab flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest border border-white/10 bg-white/5 text-white/40 transition-all">Note</button>
+            </div>
+
+            <!-- Image / Video panel -->
+            <div id="story-media-panel">
+                <label class="flex flex-col items-center justify-center gap-3 w-full h-40 rounded-2xl border-2 border-dashed border-white/15 hover:border-primary-fixed-dim/40 cursor-pointer transition-all" id="story-drop-zone">
+                    <span class="material-symbols-outlined text-4xl text-white/20">add_photo_alternate</span>
+                    <p class="text-white/30 text-xs">Click or drop file here</p>
+                    <input type="file" class="hidden" id="story-file-input" accept="image/*,video/*" onchange="previewStoryFile(this)">
+                </label>
+                <div id="story-media-preview" class="hidden mt-3 rounded-xl overflow-hidden border border-white/10"></div>
+            </div>
+
+            <!-- Note panel -->
+            <div id="story-note-panel" class="hidden flex flex-col gap-4">
+                <textarea id="story-note-text" rows="4" maxlength="200"
+                    class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-on-surface text-sm resize-none focus:border-primary-fixed-dim/50 focus:outline-none transition-all placeholder:text-white/20"
+                    placeholder="Write something..."></textarea>
+                <div class="flex gap-2">
+                    <span class="text-xs text-white/30 font-nav-label uppercase tracking-widest self-center">Bg:</span>
+                    <button onclick="selectNoteBg('note-purple')" class="w-8 h-8 rounded-full note-purple border-2 border-transparent hover:border-white/60 transition-all" data-bg="note-purple"></button>
+                    <button onclick="selectNoteBg('note-green')"  class="w-8 h-8 rounded-full note-green  border-2 border-transparent hover:border-white/60 transition-all" data-bg="note-green"></button>
+                    <button onclick="selectNoteBg('note-blue')"   class="w-8 h-8 rounded-full note-blue   border-2 border-transparent hover:border-white/60 transition-all" data-bg="note-blue"></button>
+                    <button onclick="selectNoteBg('note-rose')"   class="w-8 h-8 rounded-full note-rose   border-2 border-transparent hover:border-white/60 transition-all" data-bg="note-rose"></button>
+                    <button onclick="selectNoteBg('note-amber')"  class="w-8 h-8 rounded-full note-amber  border-2 border-transparent hover:border-white/60 transition-all" data-bg="note-amber"></button>
+                </div>
+            </div>
+
+            <button onclick="submitStory()" id="story-submit-btn"
+                class="w-full py-3.5 bg-primary-fixed-dim text-[#0a1a00] font-bold text-sm rounded-2xl uppercase tracking-widest hover:brightness-110 transition-all premium-btn">
+                Share Story
+            </button>
+        </div>
+    </div>
+
+    <!-- ══ POST UPLOAD MODAL ══ -->
+    <div id="post-upload-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] flex items-center justify-center animate-in fade-in duration-200">
+        <div class="glass-panel rounded-3xl p-6 w-full max-w-md flex flex-col gap-5 border border-white/10 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h2 class="font-headline-md text-lg text-primary-fixed-dim">Create Post</h2>
+                <button onclick="closePostModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10">
+                    <span class="material-symbols-outlined text-white/60 text-lg">close</span>
+                </button>
+            </div>
+            
+            <!-- Content Text Area -->
+            <textarea id="post-modal-input" rows="3"
+                class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-on-surface text-sm resize-none focus:border-primary-fixed-dim/50 focus:outline-none transition-all placeholder:text-white/20"
+                placeholder="What is on your mind? Share a post..."></textarea>
+                
+            <!-- Media Selection Tab -->
+            <div class="flex gap-2">
+                <button onclick="setPostMediaType('text')" id="post-type-text" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-primary-fixed-dim/40 bg-primary-fixed-dim/10 text-primary-fixed-dim transition-all">Text Only</button>
+                <button onclick="setPostMediaType('image')" id="post-type-image" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-white/10 bg-white/5 text-white/40 transition-all">Photo</button>
+                <button onclick="setPostMediaType('video')" id="post-type-video" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-white/10 bg-white/5 text-white/40 transition-all">Video</button>
+            </div>
+            
+            <!-- Drop zone for photo/video -->
+            <div id="post-media-panel" class="hidden">
+                <label class="flex flex-col items-center justify-center gap-3 w-full h-32 rounded-2xl border-2 border-dashed border-white/15 hover:border-primary-fixed-dim/40 cursor-pointer transition-all" id="post-drop-zone">
+                    <span class="material-symbols-outlined text-3xl text-white/20">add_photo_alternate</span>
+                    <p class="text-white/30 text-xs">Pick photo or video</p>
+                    <input type="file" class="hidden" id="post-file-input" accept="image/*,video/*" onchange="previewPostFile(this)">
+                </label>
+                <div id="post-media-preview" class="hidden mt-3 rounded-xl overflow-hidden border border-white/10 max-h-40"></div>
+            </div>
+            
+            <!-- Submit button -->
+            <button onclick="submitNewPost()" id="post-submit-btn"
+                class="w-full py-3 bg-primary-fixed-dim text-[#0a1a00] font-bold text-xs rounded-xl uppercase tracking-widest hover:brightness-110 transition-all premium-btn">
+                Publish Post
+            </button>
+        </div>
+    </div>
+
+    <div class="w-full max-w-[1250px] h-[92vh] z-10 flex flex-col gap-4">
+
+        <!-- ══ STORIES ROW (Instagram-style) ══ -->
+        <div class="flex gap-5 overflow-x-auto story-scroll py-2 px-1 flex-shrink-0" id="stories-row">
+            <!-- My story add bubble (static, always first) -->
+            <div class="flex flex-col items-center gap-1.5 flex-shrink-0 cursor-pointer" id="my-story-add-btn" onclick="openUploadModal()">
+                <div class="relative">
+                    <div class="w-16 h-16 rounded-full border-2 border-dashed border-primary-fixed-dim/50 bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all" id="my-story-avatar">
+                        <span class="material-symbols-outlined text-primary-fixed-dim text-2xl" id="my-story-icon">add</span>
+                    </div>
+                    <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-primary-fixed-dim rounded-full flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-transform" id="my-story-plus" onclick="event.stopPropagation(); openUploadModal();">
+                        <span class="material-symbols-outlined text-[#0a1a00] text-[12px]">add</span>
+                    </div>
+                </div>
+                <span class="text-[9px] text-white/60 font-nav-label">Your Story</span>
+            </div>
+            <!-- Dynamic story bubbles injected here -->
+        </div>
+
+        <!-- ══ MAIN DASHBOARD GRID ══ -->
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100%-110px)]">
+            
+            <!-- LEFT COLUMN: GLOBE CHAT (5/12 cols) -->
+            <div class="lg:col-span-5 flex flex-col glass-panel rounded-3xl p-5 border border-white/5 min-h-0 overflow-hidden relative shadow-2xl">
+                <!-- Header of Chat -->
+                <div class="flex justify-between items-center border-b border-white/5 pb-3 mb-3 flex-shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary-fixed-dim animate-spin-slow">public</span>
+                        <h2 class="font-headline-md text-lg text-primary">Globe Chat</h2>
+                    </div>
+                    <!-- Small geofencing status pill inside the column header! High fidelity! -->
+                    <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                        <span id="status-dot" class="w-2 h-2 rounded-full bg-primary-fixed-dim animate-ping"></span>
+                        <span id="status-text" class="text-[10px] font-bold text-primary-fixed-dim uppercase tracking-wider">In Zone</span>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Pane -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 custom-scrollbar mb-3 pr-1 text-sm min-h-0">
+                    <!-- Dynamic chat messages go here -->
+                </div>
+
+                <!-- Suggested Mentions Box -->
+                <div id="mention-suggestions" class="absolute bottom-[72px] left-5 right-5 bg-[#121414]/95 border border-white/10 rounded-2xl p-2 hidden flex-col gap-1 z-30 shadow-2xl backdrop-blur-xl">
+                    <p class="text-[9px] uppercase tracking-widest text-white/30 px-2 py-1">Mention users</p>
+                    <div id="mention-list" class="flex flex-col gap-1 max-h-40 overflow-y-auto custom-scrollbar">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+
+                <!-- Reply Preview Bar -->
+                <div id="reply-preview-bar" class="hidden flex items-center justify-between bg-white/5 px-4 py-2 border-l-4 border-l-primary-fixed-dim rounded-t-xl text-xs text-white/80 flex-shrink-0 mb-1">
+                    <div class="truncate">
+                        <span class="text-[9px] uppercase text-primary-fixed-dim font-bold">Replying to <span id="reply-user"></span></span>
+                        <p id="reply-msg" class="truncate text-white/50 text-[11px]"></p>
+                    </div>
+                    <button onclick="clearReplyTarget()" class="text-white/40 hover:text-white">
+                        <span class="material-symbols-outlined text-sm">close</span>
+                    </button>
+                </div>
+
+                <!-- Chat Input area -->
+                <div class="relative flex-shrink-0">
+                    <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-primary-fixed-dim/50 transition-all">
+                        <input type="text" id="chat-input" 
+                            class="flex-1 bg-transparent text-sm text-on-surface focus:outline-none placeholder:text-white/20"
+                            placeholder="Type a message... (use @ to mention)" 
+                            onkeyup="handleChatInputKey(event)"
+                            oninput="checkMentions(event)">
+                        <button onclick="sendChatMessage()" class="w-8 h-8 rounded-full bg-primary-fixed-dim hover:scale-105 active:scale-95 flex items-center justify-center transition-all">
+                            <span class="material-symbols-outlined text-[#0a1a00] text-sm">send</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: SOCIAL POSTS (7/12 cols) -->
+            <div class="lg:col-span-7 flex flex-col glass-panel rounded-3xl p-5 border border-white/5 min-h-0 overflow-hidden relative shadow-2xl">
+                
+                <!-- Posts Header with User Info and Logout -->
+                <div class="flex justify-between items-center border-b border-white/5 pb-3 mb-3 flex-shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-primary-fixed-dim/10 border border-primary-fixed-dim/30 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary-fixed-dim text-xl">forum</span>
+                        </div>
+                        <div>
+                            <h2 class="font-headline-md text-base text-primary">Student Feed</h2>
+                            <p class="text-[9px] text-white/40 uppercase tracking-widest leading-none">Share & React</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <!-- User display info -->
+                        <div class="text-right">
+                            <p class="text-xs font-bold text-white/90" id="user-display-name">User</p>
+                            <p class="text-[9px] text-white/40 leading-none">Logged In</p>
+                        </div>
+
+                        <!-- Plus (+) Button to Post Media Content -->
+                        <button onclick="openPostModal()" class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 hover:text-primary-fixed-dim transition-all" title="Publish Post">
+                            <span class="material-symbols-outlined text-on-surface-variant hover:text-primary-fixed-dim text-lg">add</span>
+                        </button>
+                        
+                        <!-- Notifications bell -->
+                        <div class="relative group cursor-pointer" onclick="toggleNotifications()">
+                            <span class="material-symbols-outlined text-on-surface-variant hover:text-primary-fixed-dim transition-colors text-2xl">notifications</span>
+                            <span id="notif-badge" class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-primary-fixed-dim rounded-full border-2 border-surface hidden"></span>
+                            
+                            <!-- Notification Dropdown -->
+                            <div id="notif-dropdown" class="absolute top-full right-0 mt-4 w-80 glass-panel rounded-2xl p-4 hidden flex flex-col gap-3 shadow-2xl z-[100] border border-white/10 overflow-hidden">
+                                <div class="flex justify-between items-center border-b border-white/5 pb-2">
+                                    <h4 class="font-nav-label text-[10px] uppercase text-on-surface-variant tracking-widest">Inbox & Alerts</h4>
+                                    <button onclick="markAllNotificationsAsRead()" class="text-[8px] uppercase tracking-wider text-primary hover:underline">Mark all read</button>
+                                </div>
+                                <div id="notif-list" class="max-h-64 overflow-y-auto space-y-3 custom-scrollbar pr-1">
+                                    <!-- Dynamic messages populate here -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="logout()" class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-all" title="Logout">
+                            <span class="material-symbols-outlined text-on-surface-variant hover:text-error text-lg">power_settings_new</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-navigation tabs -->
+                <div class="flex border-b border-white/5 mb-3 flex-shrink-0" id="feed-tabs">
+                    <button onclick="switchFeedTab('all')" id="tab-all-posts" class="flex-1 py-1.5 text-center text-xs font-bold uppercase tracking-wider border-b-2 border-primary text-primary transition-all">Student Feed</button>
+                    <button onclick="switchFeedTab('my')" id="tab-my-posts" class="flex-1 py-1.5 text-center text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-white/40 hover:text-white transition-all">My Posts</button>
+                </div>
+
+                <!-- Feed Area -->
+                <div id="posts-feed" class="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar min-h-0">
+                    <!-- Dynamic posts populate here -->
+                </div>
+
+            </div>
+
+    </div>
+
+    <script>
+        // Load user name from sessionStorage
+        window.addEventListener('load', () => {
+            const userName = sessionStorage.getItem('userName') || 'Student';
+            const userEmail = sessionStorage.getItem('userEmail');
+            document.getElementById('user-display-name').innerText = userName;
+
+            if (userEmail) {
+                reportLocation();
+                setInterval(reportLocation, 3000);
+            }
+
+            // Simple status check simulation
+            const status = sessionStorage.getItem('zoneStatus') || 'in_zone';
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            if (status === 'out_of_zone') {
+                dot.classList.remove('bg-primary-fixed-dim');
+                dot.classList.add('bg-error');
+                text.innerText = 'Outside Zone';
+                text.classList.remove('text-primary-fixed-dim');
+                text.classList.add('text-error');
+            }
+
+            // Fetch Globe Chat and Student Feed instantly and set up 3s polls
+            fetchChatMessages();
+            fetchPosts();
+            setInterval(fetchChatMessages, 3000);
+            setInterval(fetchPosts, 3000);
+        });
+
+        // Grace Period Logic with Sound
+        let graceRemaining = 30;
+        let graceInterval = null;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTickSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function startGracePeriod() {
+            if (graceInterval) return;
+            graceRemaining = 30;
+            const overlay = document.getElementById('grace-overlay');
+            const display = document.getElementById('grace-timer-display');
+            const circle = document.getElementById('grace-circle');
+            
+            circle.style.strokeDashoffset = "0";
+            overlay.classList.remove('hidden');
+            playTickSound();
+            
+            graceInterval = setInterval(() => {
+                graceRemaining--;
+                display.innerText = graceRemaining;
+                playTickSound();
+                
+                // Update circle stroke-dashoffset (351.85 is circum of r=56)
+                const offset = 351.85 * (1 - graceRemaining / 30);
+                circle.style.strokeDashoffset = offset;
+
+                if (graceRemaining <= 0) {
+                    clearInterval(graceInterval);
+                    logout();
+                }
+
+                // Check location every 2 seconds during the grace period to detect return instantly
+                if (graceRemaining % 2 === 0) {
+                    reportLocation();
+                }
+            }, 1000);
+        }
+
+        function stopGracePeriod() {
+            if (graceInterval) {
+                clearInterval(graceInterval);
+                graceInterval = null;
+            }
+            document.getElementById('grace-overlay').classList.add('hidden');
+        }
+
+        // --- Location Reporting ---
+        function reportLocation() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const { latitude, longitude } = pos.coords;
+                const userEmail = sessionStorage.getItem('userEmail');
+                
+                try {
+                    const res = await fetch('/api/check_zone', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ lat: latitude, lng: longitude, user_id: userEmail })
+                    });
+                    const data = await res.json();
+                    const dot = document.getElementById('status-dot');
+                    const text = document.getElementById('status-text');
+                    
+                    if (res.status === 403) {
+                        if (data && data.error === 'lockdown') {
+                            alert("Platform is under emergency lockdown by Admin! Logging out immediately.");
+                            logout();
+                            return;
+                        }
+                        // Start 30 second grace period
+                        startGracePeriod();
+                        
+                        dot.classList.replace('bg-primary-fixed-dim', 'bg-error');
+                        text.innerText = 'Outside Zone';
+                        text.classList.replace('text-primary-fixed-dim', 'text-error');
+                    } else {
+                        // User is back in zone
+                        stopGracePeriod();
+                        
+                        dot.classList.replace('bg-error', 'bg-primary-fixed-dim');
+                        text.innerText = 'Within Zone';
+                        text.classList.replace('text-error', 'text-primary-fixed-dim');
+                    }
+                } catch(e) {}
+            }, (err) => console.error("Geo error", err), { enableHighAccuracy: true });
+        }
+
+        function logout() {
+            sessionStorage.removeItem('userName');
+            sessionStorage.removeItem('userEmail');
+            sessionStorage.removeItem('zoneStatus');
+            window.location.href = 'landing-page.html';
+        }
+
+        // --- Notification & Broadcast Logic ---
+        let lastNotificationsJson = '';
+
+        async function fetchNotifications() {
+            const myEmail = sessionStorage.getItem('userEmail');
+            if (!myEmail) return;
+            try {
+                const res = await fetch(`/api/notifications?user_email=${encodeURIComponent(myEmail)}`);
+                const data = await res.json();
+                const list = document.getElementById('notif-list');
+                const badge = document.getElementById('notif-badge');
+                if (!list) return;
+
+                // Cache structure based on message content and dynamic votes to ensure freshness
+                const coreData = data.map(m => ({ 
+                    id: m.id, 
+                    type: m.type, 
+                    content: m.content,
+                    is_read: m.is_read,
+                    votes: m.options ? m.options.map(o => o.votes) : [] 
+                }));
+                const coreDataStr = JSON.stringify(coreData);
+                if (coreDataStr === lastNotificationsJson) {
+                    const hasUnread = data.some(m => !m.is_read);
+                    if (hasUnread) badge.classList.remove('hidden');
+                    else badge.classList.add('hidden');
+                    return;
+                }
+                lastNotificationsJson = coreDataStr;
+
+                list.innerHTML = '';
+                
+                const hasUnread = data.some(m => !m.is_read);
+                if (hasUnread) badge.classList.remove('hidden');
+                else badge.classList.add('hidden');
+
+                const dropdown = document.getElementById('notif-dropdown');
+                data.forEach(msg => {
+                    const div = document.createElement('div');
+                    // Style differently based on read status
+                    div.className = `p-3 rounded-xl border transition-all space-y-2 cursor-default ${
+                        msg.is_read ? 'bg-white/2 border-white/5 opacity-70 hover:bg-white/5' : 'bg-primary-fixed-dim/5 border-primary-fixed-dim/15 hover:bg-primary-fixed-dim/10'
+                    }`;
+                    
+                    let contentHtml = '';
+                    let titlePrefix = '';
+                    
+                    if (msg.is_broadcast) {
+                        titlePrefix = 'Broadcast';
+                        if (msg.type === 'text') {
+                            contentHtml = `<p class="text-[11px] text-on-surface/90 font-nav-label">${msg.content}</p>`;
+                        } else if (msg.type === 'image') {
+                            contentHtml = `<div class="rounded-xl overflow-hidden border border-white/10 shadow-lg cursor-pointer hover:opacity-90 transition-opacity" onclick="window.open('${msg.content}')">
+                                <img src="${msg.content}" class="w-full h-auto">
+                            </div>`;
+                        } else if (msg.type === 'video') {
+                            contentHtml = `<div class="rounded-xl overflow-hidden border border-white/10 shadow-lg">
+                                <video src="${msg.content}" controls class="w-full h-auto"></video>
+                            </div>`;
+                        } else if (msg.type === 'voice') {
+                            const heights = [30, 60, 45, 75, 50, 90, 65, 85, 70, 55, 40, 60, 45, 80, 60, 95, 70, 85, 55, 75, 40, 60, 30, 45];
+                            const waveHtml = heights.map((h, idx) => 
+                                `<div class="wave-bar w-[3px] bg-white/20 rounded-full transition-colors duration-100" style="height: ${h}%;" data-idx="${idx}"></div>`
+                            ).join('');
+
+                            contentHtml = `
+                                <div class="whatsapp-voice-player flex items-center gap-2 p-2 bg-white/5 border border-white/10 rounded-xl w-full flex-shrink-0">
+                                    <audio src="${msg.content}" class="hidden-audio" preload="metadata"></audio>
+                                    <button class="w-7 h-7 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary border border-primary/20 transition-all flex-shrink-0 play-pause-btn">
+                                        <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+                                    </button>
+                                    <div class="flex-1 flex flex-col gap-1 min-w-0">
+                                        <div class="waveform flex items-end gap-[2px] h-4 select-none cursor-pointer">
+                                            ${waveHtml}
+                                        </div>
+                                        <div class="flex justify-between items-center text-[7px] text-white/40 font-nav-label tracking-wide">
+                                            <span class="time-current font-mono">0:00</span>
+                                            <span class="time-duration font-mono">--:--</span>
+                                        </div>
+                                    </div>
+                                </div>`;
+                        } else if (msg.type === 'poll') {
+                            const optionsHtml = msg.options.map(opt => `
+                                <button onclick="votePoll(${opt.id})" class="w-full text-left p-1.5 rounded-lg bg-white/5 hover:bg-primary-fixed-dim/20 text-[9px] transition-all flex justify-between border border-white/5">
+                                    <span>${opt.text}</span>
+                                    <span class="text-primary font-bold">${opt.votes}</span>
+                                </button>
+                            `).join('');
+                            contentHtml = `
+                                <div class="space-y-1.5">
+                                    <p class="text-[9px] font-bold text-primary uppercase tracking-widest">${msg.content}</p>
+                                    <div class="space-y-0.5">${optionsHtml}</div>
+                                </div>`;
+                        }
+                    } else {
+                        // Social notification
+                        if (msg.type === 'online') {
+                            titlePrefix = 'Activity';
+                            contentHtml = `
+                                <div class="flex items-center gap-2 py-0.5">
+                                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                    <p class="text-[11px] text-on-surface/90 font-nav-label"><span class="font-bold text-primary-fixed-dim">${msg.sender_name}</span> is online now!</p>
+                                </div>`;
+                        } else if (msg.type === 'post') {
+                            titlePrefix = 'New Post';
+                            contentHtml = `
+                                <div class="flex items-center gap-2 py-0.5">
+                                    <span class="material-symbols-outlined text-primary text-[14px]">post_add</span>
+                                    <p class="text-[11px] text-on-surface/90 font-nav-label"><span class="font-bold text-primary-fixed-dim">${msg.sender_name}</span> shared a new post!</p>
+                                </div>`;
+                        } else if (msg.type === 'follow') {
+                            titlePrefix = 'New Follower';
+                            contentHtml = `
+                                <div class="flex items-center gap-2 py-0.5">
+                                    <span class="material-symbols-outlined text-blue-400 text-[14px]">person_add</span>
+                                    <p class="text-[11px] text-on-surface/90 font-nav-label"><span class="font-bold text-primary-fixed-dim">${msg.sender_name}</span> started following you!</p>
+                                </div>`;
+                        } else if (msg.type === 'mention') {
+                            titlePrefix = 'New Mention';
+                            contentHtml = `
+                                <div class="flex items-center gap-2 py-0.5">
+                                    <span class="material-symbols-outlined text-amber-400 text-[14px]">alternate_email</span>
+                                    <p class="text-[11px] text-on-surface/90 font-nav-label"><span class="font-bold text-primary-fixed-dim">${msg.sender_name}</span> mentioned you in Globe Chat!</p>
+                                </div>`;
+                        }
+                    }
+
+                    div.innerHTML = `
+                        <div class="flex justify-between items-start mb-0.5">
+                            <span class="text-[8px] uppercase tracking-widest text-primary-fixed-dim font-bold font-nav-label">${titlePrefix}</span>
+                            <span class="text-[8px] text-white/20">${new Date(msg.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
+                        </div>
+                        ${contentHtml}
+                    `;
+                    
+                    div.addEventListener('mouseenter', () => markAsRead(msg.id));
+                    list.appendChild(div);
+                    if (dropdown && !dropdown.classList.contains('hidden')) {
+                        markAsRead(msg.id);
+                    }
+                });
+                
+                initCustomAudioPlayers();
+            } catch (e) { console.error("Notif fetch failed", e); }
+        }
+
+        function formatAudioTime(secs) {
+            if (isNaN(secs)) return '0:00';
+            const m = Math.floor(secs / 60);
+            const s = Math.floor(secs % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function initCustomAudioPlayers() {
+            document.querySelectorAll('.whatsapp-voice-player').forEach(player => {
+                if (player.dataset.audioBound) return;
+                player.dataset.audioBound = 'true';
+
+                const audio = player.querySelector('.hidden-audio');
+                const btn = player.querySelector('.play-pause-btn');
+                const playIcon = btn.querySelector('.material-symbols-outlined');
+                const currentEl = player.querySelector('.time-current');
+                const durationEl = player.querySelector('.time-duration');
+                const bars = player.querySelectorAll('.wave-bar');
+                const waveformContainer = player.querySelector('.waveform');
+
+                const setDuration = () => {
+                    durationEl.innerText = formatAudioTime(audio.duration);
+                };
+                if (audio.readyState >= 1) {
+                    setDuration();
+                } else {
+                    audio.addEventListener('loadedmetadata', setDuration);
+                }
+
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.whatsapp-voice-player').forEach(otherPlayer => {
+                        if (otherPlayer !== player) {
+                            const otherAudio = otherPlayer.querySelector('.hidden-audio');
+                            if (otherAudio && !otherAudio.paused) {
+                                otherAudio.pause();
+                            }
+                        }
+                    });
+
+                    if (audio.paused) {
+                        audio.play().catch(e => console.error("Playback error", e));
+                    } else {
+                        audio.pause();
+                    }
+                });
+
+                audio.addEventListener('play', () => {
+                    playIcon.innerText = 'pause';
+                    btn.classList.add('bg-primary/20');
+                });
+                audio.addEventListener('pause', () => {
+                    playIcon.innerText = 'play_arrow';
+                    btn.classList.remove('bg-primary/20');
+                });
+
+                audio.addEventListener('timeupdate', () => {
+                    currentEl.innerText = formatAudioTime(audio.currentTime);
+                    const pct = audio.currentTime / (audio.duration || 1);
+                    const threshold = Math.floor(pct * bars.length);
+                    
+                    bars.forEach((bar, idx) => {
+                        if (idx <= threshold) {
+                            bar.classList.remove('bg-white/20');
+                            bar.classList.add('bg-primary');
+                        } else {
+                            bar.classList.remove('bg-primary');
+                            bar.classList.add('bg-white/20');
+                        }
+                    });
+                });
+
+                audio.addEventListener('ended', () => {
+                    playIcon.innerText = 'play_arrow';
+                    currentEl.innerText = '0:00';
+                    bars.forEach(bar => {
+                        bar.classList.remove('bg-primary');
+                        bar.classList.add('bg-white/20');
+                    });
+                });
+
+                waveformContainer.addEventListener('click', (e) => {
+                    const rect = waveformContainer.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    const pct = clickX / rect.width;
+                    if (audio.duration) {
+                        audio.currentTime = pct * audio.duration;
+                    }
+                });
+            });
+        }
+
+        async function votePoll(optId) {
+            const userEmail = sessionStorage.getItem('userEmail');
+            await fetch('/api/messages/vote', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({option_id: optId, user_id: userEmail})
+            });
+            fetchNotifications();
+        }
+
+        async function markAsRead(msgId) {
+            const userEmail = sessionStorage.getItem('userEmail');
+            if (!userEmail) return;
+            try {
+                await fetch('/api/notifications/read', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({notif_id: msgId, user_email: userEmail})
+                });
+            } catch(e) {}
+        }
+
+        async function markAllNotificationsAsRead() {
+            const myEmail = sessionStorage.getItem('userEmail');
+            if (!myEmail) return;
+            try {
+                const res = await fetch(`/api/notifications?user_email=${encodeURIComponent(myEmail)}`);
+                const data = await res.json();
+                for (const notif of data) {
+                    if (!notif.is_read) {
+                        await markAsRead(notif.id);
+                    }
+                }
+                fetchNotifications();
+            } catch(e) { console.error(e); }
+        }
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notif-dropdown');
+            const badge = document.getElementById('notif-badge');
+            dropdown.classList.toggle('hidden');
+            if (!dropdown.classList.contains('hidden')) {
+                fetchNotifications();
+                badge.classList.add('hidden');
+            }
+        }
+
+        function playGlobalBeep() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0, ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.5);
+        }
+
+        let lastPlayedAlert = null;
+        async function checkGlobalAlert() {
+            try {
+                const res = await fetch('/api/check_alert');
+                const data = await res.json();
+                const serverTime = data.last_alert_time;
+                if (lastPlayedAlert === null) {
+                    lastPlayedAlert = serverTime;
+                    return;
+                }
+                if (serverTime > lastPlayedAlert) {
+                    playGlobalBeep();
+                    lastPlayedAlert = serverTime;
+                }
+            } catch(e) {
+                console.error("Alert check failed", e);
+            }
+        }
+
+        function logout() {
+            const email = sessionStorage.getItem('userEmail');
+            const username = sessionStorage.getItem('userName');
+            if (email) {
+                fetch('/api/logout', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ email: email, username: username }),
+                    keepalive: true
+                });
+            }
+            sessionStorage.clear();
+            window.location.replace('/pages/landing_page.html');
+        }
+
+        // Auto-fetch notifications every 10 seconds
+        setInterval(fetchNotifications, 10000);
+        setInterval(checkGlobalAlert, 2000);
+        window.addEventListener('load', () => {
+            fetchNotifications();
+            checkGlobalAlert();
+            fetchStories();
+        });
+
+        // ════════════════════════════════════════════════════════════════════
+        //  STORIES ENGINE  (Instagram-style)
+        // ════════════════════════════════════════════════════════════════════
+        let allStories       = [];
+        let storyGroups      = [];
+        let currentGroupIdx  = 0;
+        let currentStoryIdx  = 0;
+        let storyTimer       = null;
+        let seenStories      = new Set(JSON.parse(sessionStorage.getItem('seenStories') || '[]'));
+        let selectedNoteBg   = 'note-purple';
+        let currentStoryType = 'image';
+
+        // ── Fetch & render ──
+        async function fetchStories() {
+            try {
+                const res  = await fetch('/api/stories');
+                allStories = await res.json();
+                const myEmail = sessionStorage.getItem('userEmail') || '';
+                const map = {};
+                allStories.forEach(s => {
+                    if (!map[s.user_email]) map[s.user_email] = { name: s.user_name, email: s.user_email, stories: [] };
+                    map[s.user_email].stories.push(s);
+                });
+                storyGroups = Object.values(map).sort((a, b) => {
+                    if (a.email === myEmail) return -1;
+                    if (b.email === myEmail) return 1;
+                    return 0;
+                });
+                renderStoriesRow();
+            } catch(e) { console.error('Stories fetch failed', e); }
+        }
+
+        function avatarHtmlFor(group) {
+            const latest = group.stories[0];
+            if (latest.story_type === 'image') return `<img src="${latest.content}" class="w-full h-full object-cover">`;
+            if (latest.story_type === 'video') return `<span class="material-symbols-outlined text-white/60 text-xl">videocam</span>`;
+            // note — show coloured dot
+            return `<span class="text-[10px] font-bold text-white text-center px-1 leading-tight">${latest.content.slice(0,8)}</span>`;
+        }
+
+        function renderStoriesRow() {
+            const row     = document.getElementById('stories-row');
+            const myEmail = sessionStorage.getItem('userEmail') || '';
+            const myName  = sessionStorage.getItem('userName')  || 'You';
+
+            // Keep the static "Your Story" add button (always first child)
+            const addBtn  = document.getElementById('my-story-add-btn');
+            row.innerHTML = '';
+            row.appendChild(addBtn);
+
+            // Update the add button's avatar if current user has stories
+            const myGroup = storyGroups.find(g => g.email === myEmail);
+            const myAvatar = document.getElementById('my-story-avatar');
+            const myIcon   = document.getElementById('my-story-icon');
+            const myPlus   = document.getElementById('my-story-plus');
+            if (myGroup) {
+                // Show ring around add button when user has stories
+                myAvatar.className = 'story-ring w-16 h-16';
+                myAvatar.innerHTML = `<div class="story-ring-inner">${avatarHtmlFor(myGroup)}</div>`;
+                myIcon && (myIcon.style.display = 'none');
+                myPlus && (myPlus.style.display = 'flex');
+            } else {
+                myAvatar.className = 'w-16 h-16 rounded-full border-2 border-dashed border-primary-fixed-dim/50 bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all';
+                myAvatar.innerHTML = `<span class="material-symbols-outlined text-primary-fixed-dim text-2xl">add</span>`;
+                myPlus && (myPlus.style.display = 'none');
+            }
+
+            // Render all other users' groups
+            storyGroups.forEach((group, gIdx) => {
+                if (group.email === myEmail) return; // already shown above as add btn
+                const allSeen = group.stories.every(s => seenStories.has(s.id));
+                const fname   = group.name.split(' ')[0];
+
+                const bubble = document.createElement('div');
+                bubble.className = 'flex flex-col items-center gap-1.5 flex-shrink-0 cursor-pointer';
+                bubble.innerHTML = `
+                    <div class="story-ring ${allSeen ? 'seen' : ''} w-16 h-16">
+                        <div class="story-ring-inner">${avatarHtmlFor(group)}</div>
+                    </div>
+                    <span class="text-[9px] text-white/60 font-nav-label max-w-[60px] truncate text-center">${fname}</span>
+                `;
+                bubble.addEventListener('click', () => openStoryViewer(gIdx));
+                row.appendChild(bubble);
+            });
+
+            // If current user has stories, clicking their section opens viewer
+            addBtn.onclick = myGroup
+                ? () => openStoryViewer(storyGroups.findIndex(g => g.email === myEmail))
+                : openUploadModal;
+        }
+
+        // â”€â”€ Viewer â”€â”€
+        function openStoryViewer(gIdx) {
+            currentGroupIdx = gIdx;
+            currentStoryIdx = 0;
+            document.getElementById('story-viewer').classList.add('open');
+            renderStoryFrame();
+        }
+
+        function closeStoryViewer() {
+            document.getElementById('story-viewer').classList.remove('open');
+            clearStoryTimer();
+            sessionStorage.setItem('seenStories', JSON.stringify([...seenStories]));
+            renderStoriesRow();
+        }
+
+        function renderStoryFrame() {
+            const group = storyGroups[currentGroupIdx];
+            if (!group) { closeStoryViewer(); return; }
+            const story = group.stories[currentStoryIdx];
+            if (!story)  { closeStoryViewer(); return; }
+            seenStories.add(story.id);
+
+            const myEmail = sessionStorage.getItem('userEmail') || '';
+            const isOwn   = story.user_email === myEmail;
+
+            document.getElementById('sv-avatar').innerText = group.name.charAt(0).toUpperCase();
+            document.getElementById('sv-name').innerText   = group.name;
+            document.getElementById('sv-time').innerText   = timeAgo(story.created_at);
+
+            // Show/hide delete btn
+            let delBtn = document.getElementById('sv-delete-btn');
+            if (!delBtn) {
+                delBtn = document.createElement('button');
+                delBtn.id = 'sv-delete-btn';
+                delBtn.className = 'absolute top-10 right-16 z-20 w-9 h-9 rounded-full bg-white/10 hover:bg-red-500/40 flex items-center justify-center transition-all';
+                delBtn.innerHTML = '<span class="material-symbols-outlined text-white text-[18px]">delete</span>';
+                document.getElementById('story-viewer').appendChild(delBtn);
+            }
+            delBtn.style.display = isOwn ? 'flex' : 'none';
+            delBtn.onclick = () => deleteOwnStory(story.id);
+
+            // Progress bars
+            const barsEl = document.getElementById('story-progress-bars');
+            barsEl.innerHTML = group.stories.map((_, i) => `
+                <div class="story-progress-bar">
+                    <div class="story-progress-fill" id="spf-${i}" style="width:${i < currentStoryIdx ? '100%' : '0%'}"></div>
+                </div>`).join('');
+
+            // Content
+            const content = document.getElementById('sv-content');
+            content.innerHTML = '';
+            content.className = 'w-full max-w-sm h-[70vh] flex items-center justify-center relative rounded-2xl overflow-hidden bg-[#111]';
+            if (story.story_type === 'image') {
+                content.innerHTML = `<img src="${story.content}" class="w-full h-full object-cover">`;
+            } else if (story.story_type === 'video') {
+                content.innerHTML = `<video src="${story.content}" autoplay loop playsinline class="w-full h-full object-cover"></video>`;
+            } else {
+                content.classList.add(story.note_bg || 'note-purple');
+                content.innerHTML = `<p class="text-white text-2xl font-headline-md font-bold text-center px-8 leading-relaxed">${story.content}</p>`;
+            }
+
+            // Timed progress
+            clearStoryTimer();
+            const duration = story.story_type === 'video' ? 15000 : 5000;
+            const fillEl   = document.getElementById(`spf-${currentStoryIdx}`);
+            if (fillEl) {
+                fillEl.style.transition = 'none';
+                fillEl.style.width = '0%';
+                requestAnimationFrame(() => {
+                    fillEl.style.transition = `width ${duration}ms linear`;
+                    fillEl.style.width = '100%';
+                });
+            }
+            storyTimer = setTimeout(() => storyNav(1), duration);
+        }
+
+        async function deleteOwnStory(storyId) {
+            if (!confirm('Delete this story?')) return;
+            await fetch(`/api/stories/${storyId}`, { method: 'DELETE' });
+            clearStoryTimer();
+            document.getElementById('story-viewer').classList.remove('open');
+            await fetchStories();
+        }
+
+        function storyNav(dir) {
+            const group = storyGroups[currentGroupIdx];
+            if (!group) return;
+            const next = currentStoryIdx + dir;
+            if (next >= 0 && next < group.stories.length) {
+                currentStoryIdx = next; renderStoryFrame();
+            } else if (dir > 0 && currentGroupIdx < storyGroups.length - 1) {
+                // skip own group when navigating
+                const myEmail = sessionStorage.getItem('userEmail') || '';
+                let nextGIdx = currentGroupIdx + 1;
+                while (nextGIdx < storyGroups.length && storyGroups[nextGIdx].email === myEmail) nextGIdx++;
+                if (nextGIdx < storyGroups.length) { currentGroupIdx = nextGIdx; currentStoryIdx = 0; renderStoryFrame(); }
+                else closeStoryViewer();
+            } else { closeStoryViewer(); }
+        }
+
+        function clearStoryTimer() { if (storyTimer) { clearTimeout(storyTimer); storyTimer = null; } }
+
+        function timeAgo(dateStr) {
+            const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
+            if (diff < 60)   return `${Math.floor(diff)}s ago`;
+            if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+            return `${Math.floor(diff/3600)}h ago`;
+        }
+
+        // â”€â”€ Upload Modal â”€â”€
+        function openUploadModal() {
+            setStoryType('image');
+            document.getElementById('story-upload-modal').classList.add('open');
+        }
+        function closeUploadModal() {
+            document.getElementById('story-upload-modal').classList.remove('open');
+            document.getElementById('story-file-input').value = '';
+            document.getElementById('story-media-preview').innerHTML = '';
+            document.getElementById('story-media-preview').classList.add('hidden');
+            document.getElementById('story-note-text').value = '';
+        }
+
+        function previewStoryFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const preview = document.getElementById('story-media-preview');
+            const url = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+            if (file.type.startsWith('image')) {
+                preview.innerHTML = `<img src="${url}" class="w-full h-40 object-cover rounded-2xl">`;
+            } else {
+                preview.innerHTML = `<video src="${url}" controls class="w-full h-40 object-cover rounded-2xl"></video>`;
+            }
+        }
+
+        function setStoryType(type) {
+            currentStoryType = type;
+            document.querySelectorAll('.story-tab').forEach(btn => {
+                const active = btn.dataset.type === type;
+                btn.className = `story-tab flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all border ${
+                    active ? 'border-primary-fixed-dim/40 bg-primary-fixed-dim/10 text-primary-fixed-dim'
+                           : 'border-white/10 bg-white/5 text-white/40'}`;
+            });
+            document.getElementById('story-media-panel').classList.toggle('hidden', type === 'note');
+            document.getElementById('story-note-panel').classList.toggle('hidden',  type !== 'note');
+            if (type !== 'note') document.getElementById('story-file-input').accept = type === 'image' ? 'image/*' : 'video/*';
+        }
+
+        function selectNoteBg(bg) {
+            selectedNoteBg = bg;
+            document.querySelectorAll('[data-bg]').forEach(btn => {
+                btn.style.borderColor = btn.dataset.bg === bg ? 'white' : 'transparent';
+            });
+        }
+
+        async function submitStory() {
+            const btn       = document.getElementById('story-submit-btn');
+            const userEmail = sessionStorage.getItem('userEmail') || '';
+            const userName  = sessionStorage.getItem('userName')  || 'Student';
+            btn.disabled = true; btn.innerText = 'Sharing…';
+            try {
+                if (currentStoryType === 'note') {
+                    const text = document.getElementById('story-note-text').value.trim();
+                    if (!text) { alert('Write something!'); btn.disabled=false; btn.innerText='Share Story'; return; }
+                    await fetch('/api/stories', {
+                        method: 'POST', headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({ user_email: userEmail, user_name: userName, story_type: 'note', content: text, note_bg: selectedNoteBg })
+                    });
+                } else {
+                    const file = document.getElementById('story-file-input').files[0];
+                    if (!file) { alert('Pick a file!'); btn.disabled=false; btn.innerText='Share Story'; return; }
+                    const fd = new FormData(); fd.append('file', file);
+                    const upData = await (await fetch('/api/stories/upload', { method:'POST', body:fd })).json();
+                    const actualType = file.type.startsWith('video') ? 'video' : 'image';
+                    await fetch('/api/stories', {
+                        method: 'POST', headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({ user_email: userEmail, user_name: userName, story_type: actualType, content: upData.path })
+                    });
+                }
+                closeUploadModal();
+                await fetchStories();   // immediate refresh — own story appears instantly
+            } catch(e) { alert('Upload failed. Try again.'); console.error(e); }
+            btn.disabled=false; btn.innerText='Share Story';
+        }
+
+        // Poll for new stories every 10s (instant update for other users)
+        setInterval(fetchStories, 10000);
+
+        // ══════════════════════════════════════════
+        //  GLOBE CHAT ENGINE
+        // ══════════════════════════════════════════
+        let replyingToId = null;
+        let replyingToName = "";
+        let replyingToMsg = "";
+        const seededUsers = ["Ahmad", "Ali", "Bilal", "Hamza", "Tariq", "Yousef", "Zayn"];
+
+        async function fetchChatMessages() {
+            try {
+                const res = await fetch('/api/chat');
+                const data = await res.json();
+                const pane = document.getElementById('chat-messages');
+                if (!pane) return;
+                
+                const myEmail = sessionStorage.getItem('userEmail');
+                const myName = (sessionStorage.getItem('userName') || '').trim();
+                const wasScrolledBottom = pane.scrollHeight - pane.clientHeight <= pane.scrollTop + 60;
+
+                // Filter messages so that private @mentions are only visible to the sender and the mentioned user
+                const filteredData = data.filter(msg => {
+                    const mentions = [...msg.message.matchAll(/@(\w+)/g)].map(m => m[1].toLowerCase());
+                    if (mentions.length > 0) {
+                        const isOwn = msg.user_email === myEmail;
+                        const isMentioned = mentions.includes(myName.toLowerCase());
+                        return isOwn || isMentioned;
+                    }
+                    return true;
+                });
+
+                pane.innerHTML = filteredData.map(msg => {
+                    const isOwn = msg.user_email === myEmail;
+                    const cleanMsg = parseMessageMentions(msg.message);
+                    
+                    // Reply quote block
+                    let replyQuote = '';
+                    if (msg.reply_to_id) {
+                        const quoteBg = isOwn 
+                            ? 'bg-[#0a1a00]/10 border-l-[#0a1a00]/40 text-[#0a1a00]' 
+                            : 'bg-white/5 border-l-primary-fixed-dim text-white';
+                        const authorColor = isOwn ? 'text-[#0a1a00]' : 'text-primary-fixed-dim';
+                        const textColor = isOwn ? 'text-[#0a1a00]/70' : 'text-white/60';
+                        
+                        replyQuote = `
+                            <div class="chat-reply-quote border-l-2 p-1.5 mb-2 rounded-r ${quoteBg}">
+                                <span class="font-extrabold text-[9px] ${authorColor} block">@${msg.reply_to_name}</span>
+                                <p class="truncate text-[10px] ${textColor}">${msg.reply_to_msg}</p>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="flex flex-col ${isOwn ? 'items-end' : 'items-start'} group">
+                            <span class="text-[9px] text-white/40 mb-0.5 px-2">${msg.user_name}</span>
+                            <div class="relative max-w-[85%] rounded-2xl px-4 py-2.5 ${isOwn ? 'bg-primary-fixed-dim text-[#0e2000] rounded-tr-none' : 'bg-white/5 text-white rounded-tl-none'} border border-white/5 shadow-md">
+                                ${replyQuote}
+                                <p class="break-words select-text">${cleanMsg}</p>
+                                <div class="absolute top-1/2 -translate-y-1/2 ${isOwn ? 'right-full mr-2' : 'left-full ml-2'} hidden group-hover:flex gap-1 z-10">
+                                    <button onclick="setReplyTarget(${msg.id}, '${msg.user_name}', '${msg.message.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all" title="Reply">
+                                        <span class="material-symbols-outlined text-[13px] text-white/80">reply</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                if (wasScrolledBottom || pane.innerHTML === "" || !pane.dataset.loaded) {
+                    pane.scrollTop = pane.scrollHeight;
+                    pane.dataset.loaded = "true";
+                }
+            } catch(e) { console.error("Chat error", e); }
+        }
+
+        function parseMessageMentions(text) {
+            return text.replace(/@(\w+)/g, (match, username) => {
+                if (seededUsers.includes(username)) {
+                    return `<span class="mention-highlight">@${username}</span>`;
+                }
+                return match;
+            });
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const userEmail = sessionStorage.getItem('userEmail');
+            const userName = sessionStorage.getItem('userName');
+
+            try {
+                await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_email: userEmail,
+                        user_name: userName,
+                        message: text,
+                        reply_to_id: replyingToId,
+                        reply_to_name: replyingToName,
+                        reply_to_msg: replyingToMsg
+                    })
+                });
+                input.value = "";
+                clearReplyTarget();
+                hideMentionSuggestions();
+                await fetchChatMessages();
+                const pane = document.getElementById('chat-messages');
+                pane.scrollTop = pane.scrollHeight;
+            } catch(e) { console.error("Send chat failed", e); }
+        }
+
+        function handleChatInputKey(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        function setReplyTarget(id, name, msg) {
+            replyingToId = id;
+            replyingToName = name;
+            replyingToMsg = msg;
+            
+            document.getElementById('reply-user').innerText = name;
+            document.getElementById('reply-msg').innerText = msg;
+            document.getElementById('reply-preview-bar').classList.remove('hidden');
+            document.getElementById('chat-input').focus();
+        }
+
+        function clearReplyTarget() {
+            replyingToId = null;
+            replyingToName = "";
+            replyingToMsg = "";
+            document.getElementById('reply-preview-bar').classList.add('hidden');
+        }
+
+        // --- @mentions autocomplete suggestion ---
+        function checkMentions(e) {
+            const val = e.target.value;
+            const cursorPosition = e.target.selectionStart;
+            const lastAtIdx = val.lastIndexOf('@', cursorPosition - 1);
+            
+            if (lastAtIdx !== -1 && (lastAtIdx === 0 || val[lastAtIdx - 1] === ' ')) {
+                const query = val.slice(lastAtIdx + 1, cursorPosition).toLowerCase();
+                const matches = seededUsers.filter(u => u.toLowerCase().startsWith(query));
+                
+                if (matches.length > 0) {
+                    showMentionSuggestions(matches, lastAtIdx, cursorPosition);
+                    return;
+                }
+            }
+            hideMentionSuggestions();
+        }
+
+        function showMentionSuggestions(users, start, end) {
+            const container = document.getElementById('mention-suggestions');
+            const list = document.getElementById('mention-list');
+            list.innerHTML = users.map(user => `
+                <button onclick="applyMention('${user}', ${start}, ${end})" 
+                    class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/10 text-xs font-bold text-white transition-all flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim"></span>
+                    @${user}
+                </button>
+            `).join('');
+            container.classList.remove('hidden');
+        }
+
+        function hideMentionSuggestions() {
+            document.getElementById('mention-suggestions').classList.add('hidden');
+        }
+
+        function applyMention(user, start, end) {
+            const input = document.getElementById('chat-input');
+            const val = input.value;
+            input.value = val.slice(0, start) + `@${user} ` + val.slice(end);
+            hideMentionSuggestions();
+            input.focus();
+        }
+
+        // ══════════════════════════════════════════
+        //  SOCIAL POSTS ENGINE
+        // ══════════════════════════════════════════
+        let followingSet = new Set();
+        let currentFeedTab = 'all';
+        let postMediaType = 'text';
+
+        async function fetchFollowingList() {
+            const myEmail = sessionStorage.getItem('userEmail');
+            if (!myEmail) return;
+            try {
+                const res = await fetch(`/api/following?follower_email=${encodeURIComponent(myEmail)}`);
+                const list = await res.json();
+                followingSet = new Set(list);
+            } catch(e) { console.error("Fetch following failed", e); }
+        }
+
+        async function toggleFollowUser(followedEmail) {
+            const myEmail = sessionStorage.getItem('userEmail');
+            if (!myEmail || myEmail === followedEmail) return;
+            try {
+                const res = await fetch('/api/follow', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ follower_email: myEmail, followed_email: followedEmail })
+                });
+                const data = await res.json();
+                if (data.is_following) {
+                    followingSet.add(followedEmail);
+                } else {
+                    followingSet.delete(followedEmail);
+                }
+                await fetchPosts();
+                await fetchNotifications();
+            } catch(e) { console.error("Toggle follow failed", e); }
+        }
+
+        function switchFeedTab(tab) {
+            currentFeedTab = tab;
+            const tabAll = document.getElementById('tab-all-posts');
+            const tabMy = document.getElementById('tab-my-posts');
+            
+            if (tab === 'all') {
+                tabAll.className = "flex-1 py-1.5 text-center text-xs font-bold uppercase tracking-wider border-b-2 border-primary text-primary transition-all";
+                tabMy.className = "flex-1 py-1.5 text-center text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-white/40 hover:text-white transition-all";
+            } else {
+                tabAll.className = "flex-1 py-1.5 text-center text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-white/40 hover:text-white transition-all";
+                tabMy.className = "flex-1 py-1.5 text-center text-xs font-bold uppercase tracking-wider border-b-2 border-primary text-primary transition-all";
+            }
+            fetchPosts();
+        }
+
+        const expandedCommentsSet = new Set();
+
+        async function fetchPosts() {
+            try {
+                await fetchFollowingList(); // Refresh following relationship set
+                
+                const res = await fetch('/api/posts');
+                let posts = await res.json();
+                const feed = document.getElementById('posts-feed');
+                if (!feed) return;
+
+                const myEmail = sessionStorage.getItem('userEmail');
+                
+                // Filter by "My Posts" if selected
+                if (currentFeedTab === 'my') {
+                    posts = posts.filter(p => p.user_email === myEmail);
+                }
+
+                feed.innerHTML = posts.map(post => {
+                    const isOwn = post.user_email === myEmail;
+                    const hasLikedHeart = post.likes.some(l => l.user_email === myEmail && l.emoji === '❤️');
+                    const isCommentsExpanded = expandedCommentsSet.has(post.id);
+                    
+                    // Group post likes by emoji
+                    const emojiMap = {};
+                    post.likes.forEach(like => {
+                        emojiMap[like.emoji] = (emojiMap[like.emoji] || 0) + 1;
+                    });
+                    
+                    const reactionsHtml = Object.entries(emojiMap).map(([emoji, count]) => `
+                        <button onclick="togglePostLike(${post.id}, '${emoji}')" 
+                            class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 border border-white/10 hover:bg-white/10 flex items-center gap-1.5 transition-all">
+                            <span>${emoji}</span>
+                            <span class="text-white/60 font-bold">${count}</span>
+                        </button>
+                    `).join('');
+
+                    // Comments list with avatars
+                    const commentsHtml = post.comments.map(c => `
+                        <div class="flex gap-2.5 items-start bg-white/[0.02] rounded-xl px-3 py-2 border border-white/5">
+                            <div class="w-6 h-6 rounded-full bg-white/10 border border-white/10 flex items-center justify-center text-[10px] font-bold text-primary-fixed-dim flex-shrink-0 uppercase">
+                                ${(c.user_name || 'U').charAt(0)}
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-baseline mb-0.5">
+                                    <span class="text-[10px] font-bold text-white/95">${c.user_name}</span>
+                                    <span class="text-[8px] text-white/35">${timeAgo(c.created_at)}</span>
+                                </div>
+                                <p class="text-[11px] text-white/80 leading-relaxed break-words">${c.content}</p>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Media Render block (Photo/Video)
+                    let mediaHtml = '';
+                    if (post.media_path) {
+                        if (post.media_type === 'image') {
+                            mediaHtml = `
+                                <div class="rounded-xl overflow-hidden border border-white/10 max-h-96 mt-2 relative group bg-black/20" ondblclick="triggerDoubleTapLike(${post.id}, event)">
+                                    <img src="${post.media_path}" class="w-full h-auto object-cover max-h-96 cursor-pointer hover:scale-[1.01] transition-transform duration-300">
+                                </div>
+                            `;
+                        } else if (post.media_type === 'video') {
+                            mediaHtml = `
+                                <div class="rounded-xl overflow-hidden border border-white/10 max-h-96 mt-2 bg-black relative" ondblclick="triggerDoubleTapLike(${post.id}, event)">
+                                    <video src="${post.media_path}" controls class="w-full h-auto max-h-96 object-contain"></video>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    // Follow link next to username
+                    let followHtml = '';
+                    if (!isOwn) {
+                        const isFollowing = followingSet.has(post.user_email);
+                        followHtml = `
+                            <button onclick="toggleFollowUser('${post.user_email}')" 
+                                class="text-[9px] font-bold uppercase tracking-wider ml-3 transition-colors ${
+                                    isFollowing ? 'text-primary' : 'text-white/40 hover:text-primary-fixed-dim'
+                                }">
+                                ${isFollowing ? '• Following' : '• Follow'}
+                            </button>
+                        `;
+                    }
+
+                    return `
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col gap-3 relative shadow transition-all duration-300 hover:border-white/15 text-sm">
+                            <!-- Top bar -->
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold text-primary-fixed-dim uppercase">
+                                        ${(post.user_name || 'U').charAt(0)}
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div>
+                                            <span class="text-xs font-bold text-white/90 block leading-tight">${post.user_name}</span>
+                                            <span class="text-[9px] text-white/30 leading-none">${timeAgo(post.created_at)}</span>
+                                        </div>
+                                        ${followHtml}
+                                    </div>
+                                </div>
+                                ${isOwn ? `
+                                    <button onclick="deletePost(${post.id})" class="text-white/20 hover:text-red-500/80 transition-colors">
+                                        <span class="material-symbols-outlined text-sm">delete</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <!-- Post text content -->
+                            <p class="text-sm text-white/90 break-words leading-relaxed whitespace-pre-wrap select-text">${post.content}</p>
+
+                            <!-- Media content if any -->
+                            ${mediaHtml}
+
+                            <!-- Instagram style Action Bar -->
+                            <div class="flex items-center justify-between border-t border-white/5 pt-3">
+                                <div class="flex items-center gap-4">
+                                    <!-- Like Heart Button -->
+                                    <button onclick="togglePostLike(${post.id}, '❤️')" class="hover:scale-125 transition-transform flex items-center justify-center" title="Like">
+                                        <span class="material-symbols-outlined text-xl ${hasLikedHeart ? 'text-red-500 material-symbols-filled' : 'text-white/60'}">
+                                            favorite
+                                        </span>
+                                    </button>
+                                    
+                                    <!-- Comment button -->
+                                    <button onclick="toggleCommentsSection(${post.id})" class="hover:scale-125 transition-transform flex items-center justify-center" title="Comment">
+                                        <span class="material-symbols-outlined text-xl text-white/60">
+                                            chat_bubble
+                                        </span>
+                                    </button>
+                                </div>
+
+                                <!-- Quick reaction picker -->
+                                <div class="flex gap-2.5 bg-white/5 border border-white/10 rounded-full px-2.5 py-0.5">
+                                    <button onclick="togglePostLike(${post.id}, '👍')" class="hover:scale-125 transition-transform text-xs">👍</button>
+                                    <button onclick="togglePostLike(${post.id}, '🔥')" class="hover:scale-125 transition-transform text-xs">🔥</button>
+                                    <button onclick="togglePostLike(${post.id}, '😂')" class="hover:scale-125 transition-transform text-xs">😂</button>
+                                    <button onclick="togglePostLike(${post.id}, '🎉')" class="hover:scale-125 transition-transform text-xs">🎉</button>
+                                </div>
+                            </div>
+
+                            <!-- Active reactions list -->
+                            ${reactionsHtml ? `
+                                <div class="flex gap-1.5 flex-wrap items-center mt-0.5">
+                                    ${reactionsHtml}
+                                </div>
+                            ` : ''}
+
+                            <!-- Comments accordion block -->
+                            <div class="border-t border-white/5 pt-2 flex flex-col gap-2">
+                                <div class="flex items-center justify-between cursor-pointer py-1 text-white/40 hover:text-white transition-colors" onclick="toggleCommentsSection(${post.id})">
+                                    <span class="text-[9px] uppercase tracking-wider font-bold">Comments (${post.comments.length})</span>
+                                    <span class="material-symbols-outlined text-sm font-bold">${isCommentsExpanded ? 'expand_less' : 'expand_more'}</span>
+                                </div>
+                                
+                                <div id="comments-section-${post.id}" class="${isCommentsExpanded ? '' : 'hidden'} flex flex-col gap-2">
+                                    ${commentsHtml ? `
+                                        <div class="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+                                            ${commentsHtml}
+                                        </div>
+                                    ` : ''}
+                                    
+                                    <!-- Write comment input -->
+                                    <div class="flex gap-2 mt-1">
+                                        <input type="text" placeholder="Write a comment..." 
+                                            id="comment-input-${post.id}"
+                                            onkeyup="handleCommentKey(event, ${post.id})"
+                                            class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-primary-fixed-dim/50 placeholder:text-white/20">
+                                        <button onclick="submitPostComment(${post.id})" 
+                                            class="w-7 h-7 rounded-xl bg-primary-fixed-dim flex items-center justify-center hover:scale-105 transition-transform">
+                                            <span class="material-symbols-outlined text-xs text-[#0a1a00]">reply</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) { console.error("Fetch posts failed", e); }
+        }
+
+        async function createPost() {
+            const input = document.getElementById('post-input');
+            const content = input ? input.value.trim() : '';
+            if (!content) return;
+
+            const userEmail = sessionStorage.getItem('userEmail');
+            const userName = sessionStorage.getItem('userName');
+
+            try {
+                await fetch('/api/posts', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_email: userEmail, user_name: userName, content: content, media_path: null, media_type: 'text' })
+                });
+                if (input) input.value = "";
+                await fetchPosts();
+            } catch(e) { console.error("Create post failed", e); }
+        }
+
+        function insertPostEmoji(emoji) {
+            const input = document.getElementById('post-input');
+            if (input) {
+                input.value += emoji;
+                input.focus();
+            }
+        }
+
+        async function deletePost(postId) {
+            if (!confirm("Are you sure you want to delete this post?")) return;
+            try {
+                await fetch(`/api/posts/${postId}`, { method: 'DELETE' });
+                await fetchPosts();
+            } catch(e) { console.error("Delete post failed", e); }
+        }
+
+        async function togglePostLike(postId, emoji) {
+            const userEmail = sessionStorage.getItem('userEmail');
+            try {
+                await fetch(`/api/posts/${postId}/like`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_email: userEmail, emoji: emoji })
+                });
+                await fetchPosts();
+            } catch(e) { console.error("Toggle like failed", e); }
+        }
+
+        function triggerDoubleTapLike(postId, e) {
+            // Toggle '❤️' emoji reaction
+            togglePostLike(postId, '❤️');
+            
+            // Create a gorgeous floating heart popup at double-click coordinate
+            const container = e.currentTarget;
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const heart = document.createElement('span');
+            heart.className = 'material-symbols-outlined absolute text-5xl text-red-500 font-bold pointer-events-none heart-pop z-50 material-symbols-filled';
+            heart.style.left = `${x}px`;
+            heart.style.top = `${y}px`;
+            heart.style.transform = 'translate(-50%, -50%)';
+            heart.style.textShadow = '0 0 15px rgba(239, 68, 68, 0.6)';
+            heart.innerText = 'favorite';
+            
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 800);
+        }
+
+        async function submitPostComment(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const content = input.value.trim();
+            if (!content) return;
+
+            const userEmail = sessionStorage.getItem('userEmail');
+            const userName = sessionStorage.getItem('userName');
+
+            try {
+                await fetch(`/api/posts/${postId}/comment`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_email: userEmail, user_name: userName, content: content })
+                });
+                input.value = "";
+                await fetchPosts();
+            } catch(e) { console.error("Submit comment failed", e); }
+        }
+
+        function handleCommentKey(e, postId) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitPostComment(postId);
+            }
+        }
+
+        function toggleCommentsSection(postId) {
+            const sec = document.getElementById(`comments-section-${postId}`);
+            if (sec) {
+                sec.classList.toggle('hidden');
+                if (sec.classList.contains('hidden')) {
+                    expandedCommentsSet.delete(postId);
+                } else {
+                    expandedCommentsSet.add(postId);
+                    setTimeout(() => {
+                        const input = document.getElementById(`comment-input-${postId}`);
+                        if (input) input.focus();
+                    }, 50);
+                }
+            }
+        }
+
+        // --- Create Post Modal Logic ---
+        function openPostModal() {
+            setPostMediaType('text');
+            document.getElementById('post-modal-input').value = '';
+            document.getElementById('post-file-input').value = '';
+            document.getElementById('post-media-preview').innerHTML = '';
+            document.getElementById('post-media-preview').classList.add('hidden');
+            document.getElementById('post-upload-modal').classList.remove('hidden');
+        }
+
+        function closePostModal() {
+            document.getElementById('post-upload-modal').classList.add('hidden');
+        }
+
+        function setPostMediaType(type) {
+            postMediaType = type;
+            const tabText = document.getElementById('post-type-text');
+            const tabImg = document.getElementById('post-type-image');
+            const tabVid = document.getElementById('post-type-video');
+            
+            // Set styles
+            [tabText, tabImg, tabVid].forEach(tab => {
+                tab.className = "flex-1 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-white/10 bg-white/5 text-white/40 transition-all";
+            });
+            
+            const activeTab = type === 'text' ? tabText : (type === 'image' ? tabImg : tabVid);
+            activeTab.className = "flex-1 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-primary-fixed-dim/40 bg-primary-fixed-dim/10 text-primary-fixed-dim transition-all";
+            
+            const mediaPanel = document.getElementById('post-media-panel');
+            if (type === 'text') {
+                mediaPanel.classList.add('hidden');
+            } else {
+                mediaPanel.classList.remove('hidden');
+                document.getElementById('post-file-input').accept = type === 'image' ? 'image/*' : 'video/*';
+            }
+        }
+
+        function previewPostFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const preview = document.getElementById('post-media-preview');
+            const url = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+            
+            if (file.type.startsWith('image')) {
+                preview.innerHTML = `<img src="${url}" class="w-full h-full max-h-40 object-cover rounded-xl">`;
+            } else {
+                preview.innerHTML = `<video src="${url}" controls class="w-full h-full max-h-40 object-cover rounded-xl"></video>`;
+            }
+        }
+
+        async function submitNewPost() {
+            const btn = document.getElementById('post-submit-btn');
+            const content = document.getElementById('post-modal-input').value.trim();
+            if (!content) { alert('Write something first!'); return; }
+            
+            btn.disabled = true;
+            btn.innerText = 'Publishing...';
+            
+            const userEmail = sessionStorage.getItem('userEmail');
+            const userName = sessionStorage.getItem('userName');
+            
+            try {
+                let mediaPath = null;
+                if (postMediaType !== 'text') {
+                    const fileInput = document.getElementById('post-file-input');
+                    const file = fileInput.files[0];
+                    if (!file) {
+                        alert('Please choose a file to upload!');
+                        btn.disabled = false;
+                        btn.innerText = 'Publish Post';
+                        return;
+                    }
+                    
+                    const fd = new FormData();
+                    fd.append('file', file);
+                    const upRes = await fetch('/api/posts/upload', { method: 'POST', body: fd });
+                    const upData = await upRes.json();
+                    mediaPath = upData.path;
+                }
+                
+                await fetch('/api/posts', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_email: userEmail,
+                        user_name: userName,
+                        content: content,
+                        media_path: mediaPath,
+                        media_type: postMediaType
+                    })
+                });
+                
+                closePostModal();
+                await fetchPosts();
+            } catch(e) {
+                console.error("Create post failed", e);
+                alert("Could not post media. Check connection.");
+            }
+            btn.disabled = false;
+            btn.innerText = 'Publish Post';
+        }
+    </script>
+</body>
+
+</html>
